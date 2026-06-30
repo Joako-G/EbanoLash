@@ -9,6 +9,7 @@ const featuredTitle = document.getElementById('featuredTitle');
 const featuredText = document.getElementById('featuredText');
 const galleryFeature = document.querySelector('.gallery-feature');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const compactMotion = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 
 function onScroll(){
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -25,7 +26,7 @@ menuToggle.addEventListener('click', () => {
 });
 navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => navLinks.classList.remove('open')));
 
-if(!reduceMotion){
+if(!reduceMotion && !compactMotion){
   window.addEventListener('pointermove', (e) => {
     glow.style.left = e.clientX + 'px';
     glow.style.top = e.clientY + 'px';
@@ -58,12 +59,15 @@ const observer = new IntersectionObserver(entries => {
       observer.unobserve(entry.target);
     }
   });
-}, {threshold:.16, rootMargin:'0px 0px -40px 0px'});
+}, {
+  threshold: compactMotion ? .08 : .16,
+  rootMargin: compactMotion ? '0px 0px -14px 0px' : '0px 0px -40px 0px'
+});
 
 document.querySelectorAll('.reveal-up,.reveal-left,.reveal-right').forEach(el => observer.observe(el));
 
 document.querySelectorAll('.gallery-tab').forEach((item, index) => {
-  item.style.transitionDelay = `${index * 45}ms`;
+  item.style.transitionDelay = `${index * (compactMotion ? 18 : 45)}ms`;
   item.addEventListener('click', () => {
     document.querySelectorAll('.gallery-tab').forEach(i => i.classList.remove('active'));
     item.classList.add('active');
@@ -86,5 +90,5 @@ form.addEventListener('submit', (e) => {
   const service = data.get('service');
   const message = data.get('message') || 'Quiero consultar disponibilidad.';
   const text = `Hola Ébano Lash Studio, soy ${name}. Quiero reservar o consultar por ${service}. ${message}`;
-  window.open(`https://wa.me/5493880000000?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  window.open(`https://wa.me/5493885188333?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 });
